@@ -1,6 +1,6 @@
 [user]
   name = Makoto Sasaki
-  signingkey = ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOjcI3Q1+/OktYlN3Ab2wafl9TxYNgMvzEYFVUwB+Toa
+  signingkey = ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCoaERBQIDWKHMn9ICsGelkrmjB9WJVA/N7fzT8CBrnvUrwioQ+2CoabcfFEAO7JP+7hXgM9OAmIIs2PbCCc/jN1UZkAzukpq+8E8dhC3YuDrh6+IgTsTmR0XsFA8iyYN398zashDJc+BwM5/jAAJPLDfn9wqjoPVN+pvD1plQeNEw1+/OjVs/dneDOPtVEbY6nb26LXkV6d30Utz3US/q48vHsuULS5bC8YyOMO+su8ltII/suTQvhxmYMdysdESnQuaXCpBuT1WXBVfDogKfUeOZ9PKgY5ZihHpMK3/R8uMP23I2XiKZYUTQcOFTfmu8CczA8uJksWtPSqAKpObB1jCQp2yxcrqIt8euqH7OyUlh1R6eFmVQLt3ifht2puTYa9wSuhpl50/8/RlCIZ2zumCpovXsJEDKurOZimXbMiutlX3kZcRsXXEKgCGRD/T6zy+Fvqlz5I5rel0UHoKvX88LmqS5SFG+tr38FKhNGpCeA9Z0uREj6rsswFDYUJUc=
 [core]
   editor = nvim
   quotepath = false

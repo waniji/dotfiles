@@ -11,6 +11,7 @@ fzf = "latest"
 neovim = "latest"
 ecspresso = "latest"
 terraform-ls = "latest"
+java = "temurin-21"
 
 [settings]
 #idiomatic_version_file_enable_tools = ["terraform"]

@@ -65,6 +65,17 @@ require("lazy").setup({
   "tpope/vim-fugitive",
   "tpope/vim-rhubarb",
 
+  {
+    "lewis6991/gitsigns.nvim",
+    opts = {
+      current_line_blame = true,
+      current_line_blame_opts = {
+        delay = 300,
+        virt_text_pos = "eol",
+      },
+    },
+  },
+
   -- telescope
   "nvim-lua/plenary.nvim",
   {
@@ -81,6 +92,7 @@ require("lazy").setup({
   "hashivim/vim-terraform",
   "vim-ruby/vim-ruby",
   "tpope/vim-rails",
+  "slim-template/vim-slim",
   "chr4/nginx.vim",
   "itkq/fluentd-vim",
   "elzr/vim-json",
@@ -131,6 +143,18 @@ vim.opt.fileformats = "unix,dos"
 
 -- -----------------------------------------------------------------------------
 -- nvim tree
+
+local function toggle_nvim_tree()
+  local api = require("nvim-tree.api")
+  local view = require("nvim-tree.view")
+
+  if view.is_visible() then
+    api.tree.close()
+  else
+    api.tree.open()
+  end
+end
+
 require("nvim-tree").setup({
   view = {
     width = 35,
@@ -138,14 +162,37 @@ require("nvim-tree").setup({
   filters = {
     dotfiles = false,
   },
+  update_focused_file = {
+    enable = true,
+    update_root = false,
+  },
+  on_attach = function(bufnr)
+    local api = require("nvim-tree.api")
+
+    api.config.mappings.default_on_attach(bufnr)
+
+    local opts = {
+      buffer = bufnr,
+      noremap = true,
+      silent = true,
+      nowait = true,
+    }
+
+    vim.keymap.set("n", "l", api.node.open.edit, opts)
+    vim.keymap.set("n", "h", api.node.navigate.parent_close, opts)
+
+    -- nvim-tree 上でも <C-e> で必ず閉じる
+    vim.keymap.set("n", "<C-e>", toggle_nvim_tree, opts)
+  end,
 })
 
-vim.keymap.set(
-  "n",
-  "<C-e>",
-  "<cmd>NvimTreeToggle<CR>",
-  { silent = true }
-)
+vim.keymap.set("n", "<C-e>", toggle_nvim_tree, { silent = true })
+
+vim.api.nvim_create_autocmd("VimEnter", {
+  callback = function()
+    require("nvim-tree.api").tree.open()
+  end,
+})
 
 -- -----------------------------------------------------------------------------
 -- LSP
@@ -251,7 +298,7 @@ cmp.setup({
 -- -----------------------------------------------------------------------------
 -- etc
 
-vim.g.terraform_fmt_on_save = 0
+vim.g.terraform_fmt_on_save = 1
 vim.g.vim_json_syntax_conceal = 0
 
 -- -----------------------------------------------------------------------------
@@ -284,6 +331,7 @@ vim.api.nvim_create_autocmd("FileType", {
     "ruby",
     "html",
     "eruby",
+    "slim",
     "yaml",
     "yml",
     "typescript",
@@ -366,6 +414,26 @@ vim.keymap.set("n", "fh", "<cmd>Telescope help_tags<CR>")
 require("lualine").setup()
 
 local actions = require("telescope.actions")
+local action_state = require("telescope.actions.state")
+
+local function open_in_tab_drop(prompt_bufnr)
+  local entry = action_state.get_selected_entry()
+  if not entry then
+    return
+  end
+  local filename = entry.path or entry.filename or entry.value
+  if not filename then
+    actions.select_tab(prompt_bufnr)
+    return
+  end
+  local lnum = entry.lnum
+  local col = entry.col
+  actions.close(prompt_bufnr)
+  vim.cmd("tab drop " .. vim.fn.fnameescape(filename))
+  if lnum then
+    pcall(vim.api.nvim_win_set_cursor, 0, { lnum, (col or 1) - 1 })
+  end
+end
 
 require("telescope").setup({
   defaults = {
@@ -373,6 +441,20 @@ require("telescope").setup({
     mappings = {
       i = {
         ["<esc>"] = actions.close,
+      },
+    },
+  },
+  pickers = {
+    find_files = {
+      mappings = {
+        i = { ["<CR>"] = open_in_tab_drop },
+        n = { ["<CR>"] = open_in_tab_drop },
+      },
+    },
+    live_grep = {
+      mappings = {
+        i = { ["<CR>"] = open_in_tab_drop },
+        n = { ["<CR>"] = open_in_tab_drop },
       },
     },
   },
